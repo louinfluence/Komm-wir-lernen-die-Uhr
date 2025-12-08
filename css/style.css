@@ -309,3 +309,16 @@ body.dark #timeLabel.nachts       { color: #ffffff; }
   margin-top: 0;
   text-align: center;
 }
+
+/* Wenn HUD im Level hängt, nicht fixed/sticky, sondern als normale Karte */
+.hud--in-level {
+  position: static !important;
+  align-self: stretch;
+  width: 100%;
+  max-width: 760px;         /* an deine Task-Kartenbreite anpassen */
+  margin: 0 0 12px 0;       /* Abstand nach unten */
+  border-radius: 14px;      /* passt zum Kartenlook */
+}
+
+/* Optional: im Level etwas kompakter */
+.hud--in-level .hud-inner { padding: 8px 12px; }
