@@ -1034,48 +1034,179 @@ async function startLevel6(onComplete){
     }, 900);
   }
   
-/* ABSCHLUS 1 */
+/* =========================================================
+   🎓 LEVEL 16 – Abschluss „Volle Stunden“
+   10 verschiedene volle Stunden (1–12), je 4 Antworten
+   Punkte: +100 pro richtige Antwort, Anzeige am Ende
+========================================================= */
+function startLevel16(onComplete) {
+  const container = document.getElementById("gameContainer");
+  if (!container) return;
+  container.innerHTML = "";
 
-function createHud(totalRounds){
-  const elScore = document.getElementById('hudScore');
-  const elStreak= document.getElementById('hudStreak');
-  const elBar   = document.getElementById('hudBar');
-  const elLives = document.querySelector('.hud__lives');
-  const elTime  = document.getElementById('hudTime');
+  // ---- Einstellungen ----
+  const TOTAL = 10;             // 10 Aufgaben
+  const HOUR_SPRITE_OFFSET = 180; // ggf. 0/90/180/270 je nach PNG-Ausrichtung
 
-  const state = { score:0, streak:0, lives:3, step:0, total:totalRounds, t0:0, timer:null };
+  // ---- Helfer für Uhr ----
+  const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const shuffle = (arr)=>arr.sort(()=>Math.random()-0.5);
+  const hourToAngle = (h)=> (h % 12) * 30 + HOUR_SPRITE_OFFSET;
+  const setHour = (el, h, turns=0) => {
+    el.style.transformOrigin = "50% 50%";
+    el.style.transform = `rotate(${hourToAngle(h) + 360*turns}deg)`;
+  };
+  const setMinute = (el, m=0) => {
+    el.style.transformOrigin = "50% 50%";
+    el.style.transform = `rotate(${m*6}deg)`;
+  };
 
-  function startTimer(){ state.t0=performance.now(); if(state.timer) cancelAnimationFrame(state.timer);
-    const tick=()=>{ const s=(performance.now()-state.t0)/1000; elTime.textContent=s.toFixed(1)+'s'; state.timer=requestAnimationFrame(tick); };
-    state.timer=requestAnimationFrame(tick);
-  }
-  function stopTimer(){ if(state.timer) cancelAnimationFrame(state.timer); state.timer=null; return (performance.now()-state.t0)/1000; }
+  const buildClock = () => {
+    const wrap = document.createElement("div");
+    wrap.className = "l4-clock"; // nutzt bestehende Level-Clock-Styles
+    wrap.innerHTML = `
+      <img id="l16Face"  src="assets/images/zbuhr.png"           alt="Zifferblatt">
+      <img id="l16Min"   src="assets/images/schwarzerzeiger.png" alt="Minutenzeiger">
+      <img id="l16Hour"  src="assets/images/roterzeiger.png"     alt="Stundenzeiger">
+    `;
+    return wrap;
+  };
 
-  function nextStep(){
-    state.step++; elBar.style.width = ((state.step/state.total)*100)+'%';
-    startTimer();
+  // ---- Aufgabenpool: 10 verschiedene Stunden (1..12 ohne Duplikate) ----
+  const hours = shuffle([1,2,3,4,5,6,7,8,9,10,11,12]).slice(0, TOTAL);
+
+  // ---- State ----
+  let step = 0;
+  let score = 0;
+
+  // ---- Header / HUD ----
+  const hud = document.createElement("div");
+  hud.className = "task-block";
+  hud.style.maxWidth = "740px";
+  hud.innerHTML = `
+    <h2>🎓 Abschluss – Volle Stunden</h2>
+    <p class="l4-info">Erkenne die Uhrzeit. Wähle die richtige Antwort.</p>
+    <p id="l16Prog" class="l4-progress">Aufgabe 1 / ${TOTAL} · Punkte: <strong id="l16Score">0</strong></p>
+  `;
+  container.appendChild(hud);
+
+  const stage = document.createElement("div");
+  stage.className = "task-block";
+  container.appendChild(stage);
+
+  function updateHUD() {
+    const prog = hud.querySelector("#l16Prog");
+    const sc   = hud.querySelector("#l16Score");
+    if (prog) prog.textContent = `Aufgabe ${step+1} / ${TOTAL} · Punkte: `;
+    if (sc) sc.textContent = String(score);
+    // kleine Ergänzung: Punkte wieder einblenden
+    if (prog) {
+      const txt = document.createTextNode(String(score));
+      const strong = document.createElement("strong");
+      strong.id = "l16Score";
+      strong.textContent = String(score);
+      prog.appendChild(strong);
+    }
   }
-  function correct(){
-    const t=stopTimer();
-    const timeBonus = Math.max(0, Math.round(5 * Math.max(0, (7 - t)) / 7)); // 0..5
-    if (state.streak>=6) state.score += Math.round((10+timeBonus)*1.5);
-    else if (state.streak>=3) state.score += Math.round((10+timeBonus)*1.2);
-    else state.score += 10 + timeBonus;
-    state.streak++;
-    elScore.textContent = state.score;
-    elStreak.textContent= state.streak;
-    document.dispatchEvent(new CustomEvent("answer:correct"));
+
+  function makeOptions(correctHour) {
+    const set = new Set([correctHour]);
+    while (set.size < 4) set.add(rnd(1,12));
+    return shuffle([...set]);
   }
-  function wrong(){
-    stopTimer();
-    state.lives = Math.max(0, state.lives-1);
-    state.streak = 0;
-    elStreak.textContent=0;
-    elLives.textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(3-state.lives);
-    document.dispatchEvent(new CustomEvent("answer:wrong"));
+
+  function renderRound() {
+    stage.innerHTML = "";
+
+    const curHour = hours[step];
+    const block = document.createElement("div");
+    block.innerHTML = `
+      <h3 class="l4-question">Welche Uhrzeit zeigt die Uhr?</h3>
+    `;
+
+    // Uhr
+    const clock = buildClock();
+    const hEl = clock.querySelector("#l16Hour");
+    const mEl = clock.querySelector("#l16Min");
+    setHour(hEl, curHour, 0);
+    setMinute(mEl, 0);
+    block.appendChild(clock);
+
+    // Antworten
+    const answers = document.createElement("div");
+    answers.className = "l4-answers";
+    const opts = makeOptions(curHour);
+    opts.forEach(val => {
+      const btn = document.createElement("button");
+      btn.className = "l4-answerBtn";
+      btn.textContent = `${val} Uhr`;
+      btn.addEventListener("click", () => handleAnswer(val === curHour, btn, answers));
+      answers.appendChild(btn);
+    });
+    block.appendChild(answers);
+
+    stage.appendChild(block);
+    updateHUD();
   }
-  return { state, nextStep, correct, wrong, stopTimer };
+
+  function handleAnswer(ok, btn, scope) {
+    // Buttons sperren
+    scope.querySelectorAll("button").forEach(b => b.disabled = true);
+
+    if (ok) {
+      btn.classList.add("correct");
+      score += 100;
+      reportAnswer(true);
+    } else {
+      btn.classList.add("wrong");
+      reportAnswer(false);
+    }
+
+    setTimeout(next, 900);
+  }
+
+  function next() {
+    step++;
+    if (step < TOTAL) {
+      renderRound();
+    } else {
+      finish();
+    }
+  }
+
+  function finish() {
+    stage.innerHTML = "";
+    const done = document.createElement("div");
+    done.innerHTML = `
+      <h2>🎉 Geschafft!</h2>
+      <p>Deine Punkte: <strong>${score}</strong> / ${TOTAL*100}</p>
+      <p>${
+        score >= 900 ? "⭐️⭐️⭐️ Mega!"
+      : score >= 700 ? "⭐️⭐️ Super!"
+      : score >= 500 ? "⭐️ Gut gemacht!"
+      : "Weiter üben – das schaffst du!"
+      }</p>
+      <div style="display:flex; gap:.6rem; justify-content:center; margin-top:.6rem;">
+        <button class="next-level-btn" id="l16Retry">🔁 Nochmal</button>
+        <button class="next-level-btn" id="l16Next">➡️ Weiter</button>
+      </div>
+    `;
+    stage.appendChild(done);
+
+    document.getElementById("l16Retry")?.addEventListener("click", () => startLevel16(onComplete));
+    document.getElementById("l16Next")?.addEventListener("click", () => {
+      // Standard-Navigation: nächstes Level probieren (falls nicht vorhanden → Baustelle)
+      if (typeof window.__startLevel === "function") window.__startLevel(17);
+      else if (typeof window.showComingSoon === "function") window.showComingSoon(17);
+    });
+  }
+
+  // Start!
+  renderRound();
 }
+
+// Alias, falls du konsistente Namensgebung wünschst
+window.startLevel16 = startLevel16;
 
   // Start
   renderRound();
