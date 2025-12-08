@@ -658,6 +658,73 @@ body.night-mode { background-color: #001a33; color: #fff; transition: background
   justify-content: flex-start;
   gap: 22px;
 }
+/* ========== Level 6: Matching Analog ↔ Digital ========== */
+.match-wrap{
+  display:grid;
+  grid-template-columns: minmax(300px, 520px) 1fr; /* links Analoge Karten, rechts Chips */
+  gap: 18px;
+  align-items:start;
+  margin-top: 10px;
+}
+
+.match-analogs{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.match-card{
+  background:#fff;
+  border-radius:16px;
+  padding:14px 12px 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.10);
+}
+
+.match-card .mini-clock{ width:140px; height:140px; }
+
+.match-drop{
+  margin-top:10px;
+  border:2px dashed #64b5f6;
+  background:#e3f2fd;
+  color:#0d47a1;
+  border-radius:12px;
+  padding:10px;
+  font-weight:700;
+  transition: transform .15s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+.match-drop.dragover{ transform: scale(1.02); background:#d6eaff; }
+.match-drop.correct{ background:#c8e6c9; border-color:#43a047; color:#1b5e20; }
+.match-drop.wrong  { background:#ffcdd2; border-color:#c62828; color:#b71c1c; }
+
+.match-digits{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:flex-start;
+}
+
+.digit-chip{
+  padding:.55rem .8rem;
+  border-radius:12px;
+  border:2px solid #90caf9;
+  background:#e3f2fd;
+  color:#0d47a1;
+  font-weight:800;
+  cursor:grab;
+  transition: transform .1s ease;
+}
+.digit-chip:active{ transform: scale(0.98); }
+
+.match-progress{
+  margin-top:10px;
+  color:#405065;
+  font-weight:700;
+}
+
+@media (max-width: 900px){
+  .match-wrap{ grid-template-columns: 1fr; }
+  .match-analogs{ grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+}
 
 /* Mobile: untereinander stapeln */
 @media (max-width: 900px) {
