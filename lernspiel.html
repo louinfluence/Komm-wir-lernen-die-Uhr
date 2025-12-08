@@ -71,22 +71,33 @@
               Dein Browser unterstützt das Video-Tag nicht.
             </video>
           </div>
-
+						<div class="hud">
+  							<div class="hud__lives" aria-label="Leben">❤️❤️❤️</div>
+  							<div class="hud__score" aria-live="polite">Punkte: <span id="hudScore">0</span></div>
+  							<div class="hud__streak">Streak: <span id="hudStreak">0</span></div>
+  							<div class="hud__progress"><div id="hudBar"></div></div>
+  							<div class="hud__timer" aria-live="polite">⏱︎ <span id="hudTime">0.0s</span></div>
+						</div>
           <!-- Level rechts -->
           <div class="levels-col">
             <div class="level-grid">
               <div class="level-card hours-level" data-level="4">
                 🕓 Level 4
-                <small>Volle Stunden 1</small>
+                <small>Volle Stunden erkennen mit Zahlen</small>
               </div>
               <div class="level-card hours-level" data-level="5">
                 🕓 Level 5
-                <small>Volle Stunden 2</small>
+                <small>Volle Stunden erkennen ohne Zahlen</small>
               </div>
               <div class="level-card hours-level" data-level="6">
                 🕓 Level 6
-                <small>Volle Stunden 3</small>
+                <small>Volle Stunden erkennen 24 Stunden Uhr</small>
               </div>
+              <div class="level-card hours-level" data-level="16">
+                🎓 Level Abschluss 1
+                <small>Volle Stunden erkennen Abschluss</small>
+              </div>
+              
             </div>
           </div>
         </div>
