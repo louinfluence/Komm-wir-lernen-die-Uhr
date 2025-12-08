@@ -1033,6 +1033,49 @@ async function startLevel6(onComplete){
       }
     }, 900);
   }
+  
+/* ABSCHLUS 1 */
+
+function createHud(totalRounds){
+  const elScore = document.getElementById('hudScore');
+  const elStreak= document.getElementById('hudStreak');
+  const elBar   = document.getElementById('hudBar');
+  const elLives = document.querySelector('.hud__lives');
+  const elTime  = document.getElementById('hudTime');
+
+  const state = { score:0, streak:0, lives:3, step:0, total:totalRounds, t0:0, timer:null };
+
+  function startTimer(){ state.t0=performance.now(); if(state.timer) cancelAnimationFrame(state.timer);
+    const tick=()=>{ const s=(performance.now()-state.t0)/1000; elTime.textContent=s.toFixed(1)+'s'; state.timer=requestAnimationFrame(tick); };
+    state.timer=requestAnimationFrame(tick);
+  }
+  function stopTimer(){ if(state.timer) cancelAnimationFrame(state.timer); state.timer=null; return (performance.now()-state.t0)/1000; }
+
+  function nextStep(){
+    state.step++; elBar.style.width = ((state.step/state.total)*100)+'%';
+    startTimer();
+  }
+  function correct(){
+    const t=stopTimer();
+    const timeBonus = Math.max(0, Math.round(5 * Math.max(0, (7 - t)) / 7)); // 0..5
+    if (state.streak>=6) state.score += Math.round((10+timeBonus)*1.5);
+    else if (state.streak>=3) state.score += Math.round((10+timeBonus)*1.2);
+    else state.score += 10 + timeBonus;
+    state.streak++;
+    elScore.textContent = state.score;
+    elStreak.textContent= state.streak;
+    document.dispatchEvent(new CustomEvent("answer:correct"));
+  }
+  function wrong(){
+    stopTimer();
+    state.lives = Math.max(0, state.lives-1);
+    state.streak = 0;
+    elStreak.textContent=0;
+    elLives.textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(3-state.lives);
+    document.dispatchEvent(new CustomEvent("answer:wrong"));
+  }
+  return { state, nextStep, correct, wrong, stopTimer };
+}
 
   // Start
   renderRound();
