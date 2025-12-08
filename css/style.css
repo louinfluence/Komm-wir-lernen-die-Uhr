@@ -320,5 +320,6 @@ body.dark #timeLabel.nachts       { color: #ffffff; }
   border-radius: 14px;      /* passt zum Kartenlook */
 }
 
-/* Optional: im Level etwas kompakter */
-.hud--in-level .hud-inner { padding: 8px 12px; }
+/* HUD standardmäßig ausblenden – nur in Level 16 zeigen */
+.hud { display: none; }
+body.in-level16 .hud { display: flex; }
