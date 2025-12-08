@@ -407,29 +407,74 @@ if (themeSwitch) {
   }
 }
 
-// === HUD umhängen: Übersicht <-> Level ==================
-function ensureHUDInLevel() {
-  const hud =
-    document.getElementById('gameHUD') ||             // bevorzugt: fixe ID
-    document.querySelector('.status-bar, .game-hud');  // Fallbacks
+/* ========= HUD im Level: Herzen, Punkte, Streak ========= */
+(function () {
+  const HEARTS_TOTAL = 3;
+  const POINTS_CORRECT = 100;
 
-  const container = document.getElementById('gameContainer');
-  if (!hud || !container) return;
+  function createHUD() {
+    const el = document.createElement("div");
+    el.className = "hud";
+    el.innerHTML = `
+      <div class="hud__left">
+        <div class="hud__hearts" aria-label="Leben"></div>
+      </div>
+      <div class="hud__right">
+        <span class="hud__pill">Punkte: <b id="hudScore">0</b></span>
+        <span class="hud__pill">Streak: <b id="hudStreak">0</b></span>
+      </div>
+    `;
+    return el;
+  }
 
-  // HUD als erstes Element im aktuellen Level einsetzen
-  container.prepend(hud);
-  hud.classList.add('hud--in-level');
-}
+  // setzt/aktualisiert HUD im aktuellen Level-Container
+  function mountHUD(container) {
+    container = container || document.getElementById("gameContainer");
+    if (!container) return;
 
-// Wenn du die HUD-Leiste in der Übersicht (Levelwahl) wieder oben haben willst:
-function ensureHUDInOverview() {
-  const hud =
-    document.getElementById('gameHUD') ||
-    document.querySelector('.status-bar, .game-hud');
+    // alte HUD entfernen (falls neu gerendert)
+    container.querySelector(".hud")?.remove();
 
-  const overview = document.getElementById('levelSelect');
-  if (!hud || !overview) return;
+    const hud = createHUD();
+    container.prepend(hud);
 
-  overview.prepend(hud);
-  hud.classList.remove('hud--in-level');
-}
+    let lives  = HEARTS_TOTAL;
+    let score  = 0;
+    let streak = 0;
+
+    function render() {
+      const hearts = hud.querySelector(".hud__hearts");
+      hearts.innerHTML = "";
+      for (let i = 0; i < HEARTS_TOTAL; i++) {
+        const span = document.createElement("span");
+        span.textContent = i < lives ? "❤️" : "🤍";
+        hearts.appendChild(span);
+      }
+      hud.querySelector("#hudScore").textContent  = String(score);
+      hud.querySelector("#hudStreak").textContent = String(streak);
+    }
+    render();
+
+    function onCorrect() { score += POINTS_CORRECT; streak += 1; render(); }
+    function onWrong()   { streak = 0; if (lives > 0) lives -= 1; render(); }
+
+    // an deine globalen Events andocken
+    const c = () => onCorrect();
+    const w = () => onWrong();
+    document.addEventListener("answer:correct", c);
+    document.addEventListener("answer:wrong",   w);
+
+    // beim Entfernen des HUDs sauber lösen
+    const obs = new MutationObserver(() => {
+      if (!hud.isConnected) {
+        document.removeEventListener("answer:correct", c);
+        document.removeEventListener("answer:wrong",   w);
+        obs.disconnect();
+      }
+    });
+    obs.observe(container, { childList: true, subtree: false });
+  }
+
+  // global verfügbar
+  window.mountHUD = mountHUD;
+})();
