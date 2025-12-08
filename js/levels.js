@@ -1044,7 +1044,9 @@ async function startLevel6(onComplete){
 function startLevel16(onComplete) {
   const container = document.getElementById("gameContainer");
   if (!container) return;
+  document.body.classList.add("in-level16");   // <— NEU: nur hier HUD erlauben
   container.innerHTML = "";
+  // … (Rest unverändert)
 
   // ---------- HUD nur für dieses Level ----------
   const HEARTS_TOTAL = 3;
@@ -1186,10 +1188,14 @@ function startLevel16(onComplete) {
     else finish();
   }
 
-  function cleanupHUDListeners(){
-    document.removeEventListener("answer:correct", onCorrect);
-    document.removeEventListener("answer:wrong",   onWrong);
-  }
+ function cleanupHUDListeners(){
+  document.removeEventListener("answer:correct", onCorrect);
+  document.removeEventListener("answer:wrong",   onWrong);
+
+  // <— NEU: HUD endgültig weg + Flag löschen
+  document.body.classList.remove("in-level16");
+  document.querySelectorAll(".hud").forEach(n => n.remove());
+}
 
   function finish(){
     cleanupHUDListeners();
