@@ -1169,10 +1169,6 @@ function startLevel16(onComplete) {
 
   renderRound();
 }
-
-// global verfügbar machen (und gleich als Level 7 aliasen)
-window.startLevel16 = startLevel16;
-window.startLevel7  = startLevel16;
 /* =========================================================
    Aliase, damit main.js kompatibel bleibt
    ========================================================= */
