@@ -925,7 +925,7 @@ async function startLevel6(onComplete){
       <p>Wähle die digitale Zeit, die zur analogen Uhr passt.</p>
 
       <div class="mini-clock" id="l6Clock">
-        <img src="assets/images/Ziffernblatt.png" class="mini-ziffernblatt" alt="Zifferblatt">
+        <img src="assets/images/Ziffernblatt_24h.png" class="mini-ziffernblatt" alt="Zifferblatt">
         <img src="assets/images/Stundenzeiger.png" class="mini-stundenzeiger" alt="Stundenzeiger">
         <img src="assets/images/Minutenzeiger.png" class="mini-minutenzeiger" alt="Minutenzeiger">
       </div>
