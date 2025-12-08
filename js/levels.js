@@ -911,6 +911,173 @@ async function startLevel5(onComplete) {
 })();
 
 /* =========================================================
+   🕕 LEVEL 6 – Analoge Uhren ↔ Digitale Zeiten (10 Paare)
+   ========================================================= */
+function initLevel6(onComplete){ startLevel6(onComplete); }
+
+async function startLevel6(onComplete){
+  const container = document.getElementById("gameContainer");
+  if (!container) return;
+
+  // UI-Block
+  container.innerHTML = `
+    <div class="task-block">
+      <h2>Level 6 – Analoge ↔ Digitale Uhrzeiten</h2>
+      <p>Ziehe die digitale Uhrzeit auf die passende analoge Uhr.</p>
+
+      <div class="match-wrap">
+        <div class="match-analogs" id="matchAnalogs"></div>
+        <div class="match-digits" id="matchDigits" aria-label="Digitale Uhrzeiten"></div>
+      </div>
+
+      <p id="matchProgress" class="match-progress">0 / 10 richtig</p>
+    </div>
+  `;
+
+  // 10 unterschiedliche Stunden aus 0–23 (alle :00)
+  const all = Array.from({length:24}, (_,h)=> `${String(h).padStart(2,"0")}:00`);
+  const chosen = pickRandom(all, 10);
+
+  const analogsEl = document.getElementById("matchAnalogs");
+  const digitsEl  = document.getElementById("matchDigits");
+  const progressEl= document.getElementById("matchProgress");
+
+  // Analoge Karten rendern
+  chosen.forEach(time => {
+    const [hh, mm] = time.split(":").map(v=>parseInt(v,10));
+    const card = document.createElement("div");
+    card.className = "match-card";
+    card.innerHTML = `
+      <div class="mini-clock">
+        <img src="assets/images/Ziffernblatt.png" class="mini-ziffernblatt" alt="Zifferblatt">
+        <img src="assets/images/Stundenzeiger.png" class="mini-stundenzeiger" alt="Stundenzeiger">
+        <img src="assets/images/Minutenzeiger.png" class="mini-minutenzeiger" alt="Minutenzeiger">
+      </div>
+      <div class="match-drop" data-answer="${time}" aria-label="Hier passende Uhrzeit ablegen">Ablegen</div>
+    `;
+    analogsEl.appendChild(card);
+
+    // Zeiger stellen
+    const hourAngle   = (hh % 12) * 30 + mm * 0.5;
+    const minuteAngle = mm * 6;
+    const hEl = card.querySelector(".mini-stundenzeiger");
+    const mEl = card.querySelector(".mini-minutenzeiger");
+    hEl.style.transform = `translate(-50%, -50%) rotate(${hourAngle}deg)`;
+    mEl.style.transform = `translate(-50%, -50%) rotate(${minuteAngle}deg)`;
+
+    // DnD Desktop
+    const drop = card.querySelector(".match-drop");
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("dragover"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
+    drop.addEventListener("drop", e => {
+      e.preventDefault();
+      drop.classList.remove("dragover");
+      handleDrop(drop, e.dataTransfer.getData("text/plain"));
+    });
+  });
+
+  // Digitale Chips (rechts) – gemischt
+  shuffle([...chosen]).forEach(time=>{
+    const chip = document.createElement("button");
+    chip.className = "digit-chip";
+    chip.textContent = time;
+    chip.draggable = true;
+    chip.dataset.time = time;
+
+    chip.addEventListener("dragstart", e=>{
+      e.dataTransfer.setData("text/plain", time);
+      chip.classList.add("dragging");
+    });
+    chip.addEventListener("dragend", ()=> chip.classList.remove("dragging"));
+
+    // Touch-Drag (iPad)
+    addTouchDrag(chip, time, handleDrop);
+
+    digitsEl.appendChild(chip);
+  });
+
+  let solved = 0;
+  function handleDrop(dropEl, value){
+    if (!dropEl || dropEl.dataset.locked) return;
+
+    if (value === dropEl.dataset.answer) {
+      // ✔ korrekt
+      dropEl.dataset.locked = "1";
+      dropEl.textContent = `✅ ${value}`;
+      dropEl.classList.remove("wrong");
+      dropEl.classList.add("correct");
+      const rm = digitsEl.querySelector(`.digit-chip[data-time="${value}"]`);
+      rm?.remove();
+      reportAnswer(true);
+      solved++;
+      progressEl.textContent = `${solved} / ${chosen.length} richtig`;
+
+      if (solved >= chosen.length) {
+        setTimeout(()=> showLevelComplete({ title:"Analog ↔ Digital", id:6 }, onComplete), 600);
+      }
+    } else {
+      // ✖ falsch
+      dropEl.classList.add("wrong");
+      dropEl.textContent = "❌ Falsch";
+      reportAnswer(false);
+      setTimeout(()=> {
+        if (!dropEl.dataset.locked) {
+          dropEl.classList.remove("wrong");
+          dropEl.textContent = "Ablegen";
+        }
+      }, 800);
+    }
+  }
+
+  // Helfer: Zufallsauswahl / Mischen / Touch-Drag
+  function pickRandom(arr, n){
+    const copy = [...arr];
+    const out = [];
+    while (out.length < n && copy.length){
+      out.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]);
+    }
+    return out;
+  }
+  function shuffle(a){ return a.sort(()=>Math.random()-0.5); }
+
+  function addTouchDrag(srcEl, payload, onDrop){
+    let clone, moveH, endH;
+    srcEl.addEventListener("touchstart", e=>{
+      e.preventDefault();
+      const t = e.touches[0];
+      clone = srcEl.cloneNode(true);
+      clone.style.position = "fixed";
+      clone.style.left = (t.clientX - srcEl.offsetWidth/2) + "px";
+      clone.style.top  = (t.clientY - srcEl.offsetHeight/2) + "px";
+      clone.style.width = srcEl.offsetWidth + "px";
+      clone.style.height= srcEl.offsetHeight + "px";
+      clone.style.opacity = "0.9";
+      clone.style.zIndex = "9999";
+      clone.style.pointerEvents = "none";
+      document.body.appendChild(clone);
+
+      moveH = ev=>{
+        const m = ev.touches[0];
+        clone.style.left = (m.clientX - srcEl.offsetWidth/2) + "px";
+        clone.style.top  = (m.clientY - srcEl.offsetHeight/2) + "px";
+      };
+      endH = ev=>{
+        document.removeEventListener("touchmove", moveH);
+        document.removeEventListener("touchend", endH);
+        const end = ev.changedTouches[0];
+        const target = document.elementFromPoint(end.clientX, end.clientY);
+        clone.remove();
+        const drop = target && target.closest ? target.closest(".match-drop") : null;
+        if (drop) onDrop(drop, payload);
+      };
+
+      document.addEventListener("touchmove", moveH, { passive:false });
+      document.addEventListener("touchend",  endH);
+    }, { passive:false });
+  }
+}
+
+/* =========================================================
    Aliase, damit main.js kompatibel bleibt
    ========================================================= */
 function initLevel1(cb){ startGameLevel(1, cb); }
