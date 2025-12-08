@@ -406,3 +406,30 @@ if (themeSwitch) {
     document.body.classList.add("dark");
   }
 }
+
+// === HUD umhängen: Übersicht <-> Level ==================
+function ensureHUDInLevel() {
+  const hud =
+    document.getElementById('gameHUD') ||             // bevorzugt: fixe ID
+    document.querySelector('.status-bar, .game-hud');  // Fallbacks
+
+  const container = document.getElementById('gameContainer');
+  if (!hud || !container) return;
+
+  // HUD als erstes Element im aktuellen Level einsetzen
+  container.prepend(hud);
+  hud.classList.add('hud--in-level');
+}
+
+// Wenn du die HUD-Leiste in der Übersicht (Levelwahl) wieder oben haben willst:
+function ensureHUDInOverview() {
+  const hud =
+    document.getElementById('gameHUD') ||
+    document.querySelector('.status-bar, .game-hud');
+
+  const overview = document.getElementById('levelSelect');
+  if (!hud || !overview) return;
+
+  overview.prepend(hud);
+  hud.classList.remove('hud--in-level');
+}
