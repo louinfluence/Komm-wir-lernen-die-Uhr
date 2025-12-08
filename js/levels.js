@@ -1038,23 +1038,66 @@ async function startLevel6(onComplete){
 }
 
 /* =========================================================
-   🎓 LEVEL 7 – Abschluss „Volle Stunden“
-   10 verschiedene volle Stunden (1–12), je 4 Antworten
-   Punkte: +100 pro richtige Antwort, Anzeige am Ende
+   🎓 LEVEL 16 – Abschluss „Volle Stunden“
+   10 Aufgaben, +100 Punkte je richtig, HUD nur hier
 ========================================================= */
 function startLevel16(onComplete) {
   const container = document.getElementById("gameContainer");
   if (!container) return;
   container.innerHTML = "";
 
-  const TOTAL = 10;
-  const HOUR_SPRITE_OFFSET = 180; // ggf. 0/90/180/270 je nach PNG-Ausrichtung
+  // ---------- HUD nur für dieses Level ----------
+  const HEARTS_TOTAL = 3;
+  let lives = HEARTS_TOTAL, score = 0, streak = 0;
 
-  const rnd      = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-  const shuffle  = (arr)=>arr.sort(()=>Math.random()-0.5);
-  const angleH   = (h)=> (h % 12) * 30 + HOUR_SPRITE_OFFSET;
-  const setHour  = (el, h, turns=0) => { el.style.transformOrigin="50% 50%"; el.style.transform=`rotate(${angleH(h)+360*turns}deg)`; };
-  const setMinute= (el, m=0) => { el.style.transformOrigin="50% 50%"; el.style.transform=`rotate(${m*6}deg)`; };
+  const hud = document.createElement("div");
+  hud.className = "hud";
+  hud.innerHTML = `
+    <div class="hud__left">
+      <div class="hud__hearts" aria-label="Leben"></div>
+    </div>
+    <div class="hud__right">
+      <span class="hud__pill">Punkte: <b id="hudScore">0</b></span>
+      <span class="hud__pill">Streak: <b id="hudStreak">0</b></span>
+    </div>
+  `;
+  container.prepend(hud);
+
+  function renderHUD(){
+    const heartsEl = hud.querySelector(".hud__hearts");
+    heartsEl.innerHTML = "";
+    for (let i=0;i<HEARTS_TOTAL;i++){
+      const s = document.createElement("span");
+      s.textContent = i < lives ? "❤️" : "🤍";
+      heartsEl.appendChild(s);
+    }
+    hud.querySelector("#hudScore").textContent  = String(score);
+    hud.querySelector("#hudStreak").textContent = String(streak);
+  }
+  renderHUD();
+
+  // Lokale Listener: werden am Ende wieder entfernt
+  const onCorrect = () => { score += 100; streak += 1; renderHUD(); };
+  const onWrong   = () => { streak = 0; if (lives>0) lives -= 1; renderHUD(); };
+
+  document.addEventListener("answer:correct", onCorrect);
+  document.addEventListener("answer:wrong",   onWrong);
+
+  // ---------- Einstellungen / Uhr-Helfer ----------
+  const TOTAL = 10;
+  const HOUR_SPRITE_OFFSET = 180; // ggf. 0/90/180/270 anpassen
+
+  const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const shuffle = arr => arr.sort(()=>Math.random()-0.5);
+  const hourToAngle = h => (h % 12) * 30 + HOUR_SPRITE_OFFSET;
+  const setHour = (el, h, turns=0) => {
+    el.style.transformOrigin = "50% 50%";
+    el.style.transform = `rotate(${hourToAngle(h) + 360*turns}deg)`;
+  };
+  const setMinute = (el, m=0) => {
+    el.style.transformOrigin = "50% 50%";
+    el.style.transform = `rotate(${m*6}deg)`;
+  };
 
   const buildClock = () => {
     const wrap = document.createElement("div");
@@ -1067,31 +1110,32 @@ function startLevel16(onComplete) {
     return wrap;
   };
 
+  // 10 zufällige Stunden (1..12 ohne Duplikate)
   const hours = shuffle([1,2,3,4,5,6,7,8,9,10,11,12]).slice(0, TOTAL);
-  let step = 0;
-  let score = 0;
 
-  // HUD
-  const hud = document.createElement("div");
-  hud.className = "task-block";
-  hud.style.maxWidth = "740px";
-  hud.innerHTML = `
+  let step = 0;
+
+  // ---------- HUD-Block + Stage ----------
+  const hudInfo = document.createElement("div");
+  hudInfo.className = "task-block";
+  hudInfo.style.maxWidth = "740px";
+  hudInfo.innerHTML = `
     <h2>🎓 Abschluss – Volle Stunden</h2>
     <p class="l4-info">Erkenne die Uhrzeit. Wähle die richtige Antwort.</p>
-    <p id="l16Prog" class="l4-progress">Aufgabe 1 / ${TOTAL} · Punkte: <strong id="l16Score">0</strong></p>
+    <p id="l16Prog" class="l4-progress">Aufgabe 1 / ${TOTAL}</p>
   `;
-  container.appendChild(hud);
+  container.appendChild(hudInfo);
 
   const stage = document.createElement("div");
   stage.className = "task-block";
   container.appendChild(stage);
 
-  function updateHUD() {
-    const prog = hud.querySelector("#l16Prog");
-    if (prog) prog.innerHTML = `Aufgabe ${step+1} / ${TOTAL} · Punkte: <strong id="l16Score">${score}</strong>`;
+  function updateProgress(){
+    const p = hudInfo.querySelector("#l16Prog");
+    if (p) p.textContent = `Aufgabe ${step+1} / ${TOTAL}`;
   }
 
-  function makeOptions(correctHour) {
+  function makeOptions(correctHour){
     const set = new Set([correctHour]);
     while (set.size < 4) set.add(rnd(1,12));
     return shuffle([...set]);
@@ -1104,6 +1148,7 @@ function startLevel16(onComplete) {
     const block = document.createElement("div");
     block.innerHTML = `<h3 class="l4-question">Welche Uhrzeit zeigt die Uhr?</h3>`;
 
+    // Uhr
     const clock = buildClock();
     const hEl = clock.querySelector("#l16Hour");
     const mEl = clock.querySelector("#l16Min");
@@ -1111,6 +1156,7 @@ function startLevel16(onComplete) {
     setMinute(mEl, 0);
     block.appendChild(clock);
 
+    // Antworten
     const answers = document.createElement("div");
     answers.className = "l4-answers";
     const opts = makeOptions(curHour);
@@ -1124,24 +1170,29 @@ function startLevel16(onComplete) {
     block.appendChild(answers);
 
     stage.appendChild(block);
-    updateHUD();
+    updateProgress();
   }
 
-  function handleAnswer(ok, btn, scope) {
+  function handleAnswer(ok, btn, scope){
     scope.querySelectorAll("button").forEach(b => b.disabled = true);
-    if (ok) { btn.classList.add("correct"); score += 100; reportAnswer(true); }
+    if (ok) { btn.classList.add("correct"); reportAnswer(true); }
     else    { btn.classList.add("wrong");   reportAnswer(false); }
-
     setTimeout(next, 900);
   }
 
-  function next() {
+  function next(){
     step++;
     if (step < TOTAL) renderRound();
     else finish();
   }
 
-  function finish() {
+  function cleanupHUDListeners(){
+    document.removeEventListener("answer:correct", onCorrect);
+    document.removeEventListener("answer:wrong",   onWrong);
+  }
+
+  function finish(){
+    cleanupHUDListeners();
     stage.innerHTML = "";
     const done = document.createElement("div");
     done.innerHTML = `
@@ -1162,13 +1213,15 @@ function startLevel16(onComplete) {
 
     document.getElementById("l16Retry")?.addEventListener("click", () => startLevel16(onComplete));
     document.getElementById("l16Next")?.addEventListener("click", () => {
-      if (typeof window.__startLevel === "function") window.__startLevel(8);
-      else window.showComingSoon?.(8);
+      if (typeof window.__startLevel === "function") window.__startLevel(17);
+      else if (typeof window.showComingSoon === "function") window.showComingSoon(17);
     });
   }
 
+  // Los geht's
   renderRound();
 }
+window.startLevel16 = startLevel16;
 /* =========================================================
    Aliase, damit main.js kompatibel bleibt
    ========================================================= */
