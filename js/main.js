@@ -186,6 +186,9 @@ if (levelSelect) {
     else if (n === 6 && typeof window.initLevel6 === "function") {
   		window.initLevel6(showNextButton);
 		}
+    else if (n === 16 && typeof window.startLevel16 === "function") {
+  		window.startLevel16(showNextButton);
+		}
     // Platz für weitere:
     // else if (n === 6 && typeof window.startLevel6 === "function") { ... }
 
