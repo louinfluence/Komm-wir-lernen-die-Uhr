@@ -921,7 +921,7 @@ async function startLevel6(onComplete){
 
   container.innerHTML = `
     <div class="task-block" id="l6Block">
-      <h2>Level 6 – Analoge ↔ Digitale Uhrzeiten</h2>
+      <h2>Level 6 – Volle Stunden erkennen 24 Stunden </h2>
       <p>Wähle die digitale Zeit, die zur analogen Uhr passt.</p>
 
       <div class="mini-clock" id="l6Clock">
