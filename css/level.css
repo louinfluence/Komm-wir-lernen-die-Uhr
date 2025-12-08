@@ -720,11 +720,17 @@ body.night-mode { background-color: #001a33; color: #fff; transition: background
   color:#405065;
   font-weight:700;
 }
-
-@media (max-width: 900px){
-  .match-wrap{ grid-template-columns: 1fr; }
-  .match-analogs{ grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+.hud{
+  display:grid; grid-template-columns: auto 1fr auto auto auto;
+  gap:.6rem; align-items:center; width:100%; max-width:900px; 
+  padding:.5rem .75rem; border-radius:14px;
+  background: rgba(255,255,255,.7); box-shadow: 0 3px 10px rgba(0,0,0,.08);
+  margin: .5rem auto 1rem;
 }
+.hud__lives{ font-size:1.1rem }
+.hud__score, .hud__streak, .hud__timer{ font-weight:700; color:#0d47a1 }
+.hud__progress{ height:10px; background:#e3f2fd; border-radius:999px; overflow:hidden }
+#hudBar{ height:100%; width:0%; background:linear-gradient(90deg,#42a5f5,#64b5f6) }
 
 /* Mobile: untereinander stapeln */
 @media (max-width: 900px) {
